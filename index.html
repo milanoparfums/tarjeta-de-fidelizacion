@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MILANO CLUB — Tarjeta de Fidelidad</title>
+  <meta name="theme-color" content="#0A0A0A" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg: #080808;
+      --card-bg: #111111;
+      --gold: #D4AF37;
+      --gold-light: #F3E5AB;
+      --gold-dark: #997A15;
+      --text: #F5F5F0;
+      --muted: #8E8E8E;
+      --border: rgba(212, 175, 55, 0.25);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at top, #1A1710 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 400px;
+      background: linear-gradient(145deg, #161616, #0D0D0D);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 28px 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(212, 175, 55, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: -60px;
+      right: -60px;
+      width: 160px;
+      height: 160px;
+      background: radial-gradient(circle, rgba(212, 175, 55, 0.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .brand {
+      text-align: center;
+      margin-bottom: 22px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      padding-bottom: 16px;
+    }
+
+    .brand h1 {
+      font-family: 'Cinzel', serif;
+      font-size: 1.35rem;
+      letter-spacing: 0.18em;
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .brand p {
+      font-size: 0.68rem;
+      letter-spacing: 0.3em;
+      color: var(--muted);
+      margin-top: 4px;
+      text-transform: uppercase;
+    }
+
+    .member-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 20px;
+    }
+
+    .member-label {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+    }
+
+    .member-name {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-top: 2px;
+      color: var(--text);
+    }
+
+    .member-id {
+      font-family: monospace;
+      font-size: 0.8rem;
+      color: var(--gold-light);
+      background: rgba(212, 175, 55, 0.12);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .stamps-box {
+      background: rgba(0,0,0,0.4);
+      border: 1px solid rgba(255,255,255,0.05);
+      border-radius: 16px;
+      padding: 18px 14px;
+      margin-bottom: 18px;
+    }
+
+    .stamps-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .stamps-header strong { color: var(--gold); }
+
+    .stamps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      justify-items: center;
+    }
+
+    .stamp {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(212, 175, 55, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      color: rgba(255,255,255,0.22);
+      transition: all 0.3s ease;
+    }
+
+    .stamp.active {
+      border: 1.5px solid var(--gold);
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      color: #0A0A0A;
+      font-weight: 700;
+      box-shadow: 0 0 18px rgba(212, 175, 55, 0.35);
+    }
+
+    .reward-banner {
+      background: rgba(212, 175, 55, 0.08);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .reward-banner .label {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+    }
+
+    .reward-banner .value {
+      font-size: 0.9rem;
+      font-weight: 500;
+      margin-top: 4px;
+      color: var(--text);
+    }
+
+    .reward-banner.ready {
+      background: linear-gradient(135deg, rgba(212,175,55,0.25), rgba(153,122,21,0.25));
+      border-color: var(--gold);
+    }
+
+    .qr-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .qr-frame {
+      background: #FFFFFF;
+      padding: 12px;
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    }
+
+    .qr-hint {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      flex: 1;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      color: #0A0A0A;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--gold-light);
+    }
+
+    .status {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 14px;
+    }
+
+    .footer {
+      margin-top: 16px;
+      font-size: 0.68rem;
+      color: #555;
+      text-align: center;
+      letter-spacing: 0.08em;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 40px 0;
+      color: var(--gold);
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <div class="brand">
+      <h1>MILANO CLUB</h1>
+      <p>Barbers &amp; Parfums</p>
+    </div>
+
+    <div id="loading" class="loading">Cargando tu tarjeta VIP...</div>
+
+    <div id="content" style="display:none;">
+      <div class="member-row">
+        <div>
+          <div class="member-label">Miembro</div>
+          <div class="member-name" id="clientName">—</div>
+        </div>
+        <div class="member-id" id="clientId">—</div>
+      </div>
+
+      <div class="stamps-box">
+        <div class="stamps-header">
+          <span>Tus sellos</span>
+          <span><strong id="stampsCount">0</strong> / <span id="stampsGoal">6</span></span>
+        </div>
+        <div class="stamps-grid" id="stampsGrid"></div>
+      </div>
+
+      <div class="reward-banner" id="rewardBanner">
+        <div class="label" id="rewardLabel">Próximo beneficio</div>
+        <div class="value" id="rewardText">Corte gratis o decant 10ml</div>
+      </div>
+
+      <div class="qr-section">
+        <div class="qr-frame" id="qrcode"></div>
+        <div class="qr-hint">Muestra este QR en caja para sumar tu sello</div>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-gold" onclick="shareWhatsApp()">Guardar en WhatsApp</button>
+        <button class="btn btn-outline" onclick="copyLink()">Copiar enlace</button>
+      </div>
+
+      <div class="status" id="lastVisit"></div>
+    </div>
+  </div>
+
+  <div class="footer">CALLE LA MAR 604 • LA VICTORIA, LIMA</div>
+
+  <script>
+    // =========================================================================
+    // PEGA AQUÍ LA URL DE TU APLICACIÓN WEB DE GOOGLE APPS SCRIPT
+    // Ejemplo: "https://script.google.com/macros/s/AKfycbx.../exec"
+    // =========================================================================
+    const API_URL = "https://script.google.com/macros/s/AKfycbzInmYYDMBrtxKdN7NYiWE88NCjoNJ5mldQ7GaMqDt8EsgyKPqz6I-fOcX8QM4yFPCWUg/exec";
+
+    const params = new URLSearchParams(window.location.search);
+    const idParam = (params.get("id") || "MC001").trim();
+
+    function renderCard(c) {
+      document.getElementById("loading").style.display = "none";
+      document.getElementById("content").style.display = "block";
+
+      const sellos = Number(c.sellos_actuales || 0);
+      const meta = Number(c.meta_sellos || 6);
+
+      document.getElementById("clientName").textContent = c.nombre || "Cliente VIP";
+      document.getElementById("clientId").textContent = c.id_cliente || idParam;
+      document.getElementById("stampsCount").textContent = sellos;
+      document.getElementById("stampsGoal").textContent = meta;
+      document.getElementById("rewardText").textContent = c.premio || "Corte gratis o decant 10ml";
+
+      const grid = document.getElementById("stampsGrid");
+      grid.innerHTML = "";
+      for (let i = 1; i <= meta; i++) {
+        const div = document.createElement("div");
+        div.className = "stamp" + (i <= sellos ? " active" : "");
+        div.textContent = i <= sellos ? "★" : i;
+        grid.appendChild(div);
+      }
+
+      const banner = document.getElementById("rewardBanner");
+      const rLabel = document.getElementById("rewardLabel");
+      if (sellos >= meta) {
+        banner.classList.add("ready");
+        rLabel.textContent = "🎉 ¡PREMIO LISTO PARA CANJEAR!";
+      } else {
+        banner.classList.remove("ready");
+        rLabel.textContent = "Próximo beneficio";
+      }
+
+      const qrContainer = document.getElementById("qrcode");
+      qrContainer.innerHTML = "";
+      new QRCode(qrContainer, {
+        text: c.id_cliente || idParam,
+        width: 148,
+        height: 148,
+        colorDark: "#000000",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.H
+      });
+
+      if (c.ultima_visita) {
+        const d = new Date(c.ultima_visita);
+        if (!isNaN(d)) {
+          document.getElementById("lastVisit").textContent =
+            "Última visita: " + d.toLocaleDateString("es-PE");
+        }
+      }
+    }
+
+    async function loadClient() {
+      if (!API_URL || API_URL.includes("PEGA_AQUI")) {
+        // Modo vista previa para probar el diseño antes de conectar Sheets
+        renderCard({
+          id_cliente: idParam,
+          nombre: "Cliente Demo",
+          sellos_actuales: 4,
+          meta_sellos: 6,
+          premio: "Corte gratis o decant 10ml",
+          ultima_visita: new Date().toISOString()
+        });
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_URL}?id=${encodeURIComponent(idParam)}`);
+        const data = await res.json();
+        if (data.ok && data.cliente) {
+          renderCard(data.cliente);
+        } else {
+          document.getElementById("loading").textContent =
+            "No encontramos tu tarjeta (" + idParam + "). Consulta en caja.";
+        }
+      } catch (err) {
+        document.getElementById("loading").textContent =
+          "Error al conectar con el servidor. Intenta nuevamente.";
+      }
+    }
+
+    function shareWhatsApp() {
+      const url = window.location.href;
+      const msg = encodeURIComponent(
+        `Mi tarjeta VIP de MILANO CLUB BARBERS & PARFUMS:
+${url}`
+      );
+      window.open(`https://wa.me/?text=${msg}`, "_blank");
+    }
+
+    function copyLink() {
+      navigator.clipboard.writeText(window.location.href).then(() => {
+        alert("Enlace copiado. Guárdalo en tus favoritos o en WhatsApp.");
+      });
+    }
+
+    loadClient();
+  </script>
+</body>
+</html>

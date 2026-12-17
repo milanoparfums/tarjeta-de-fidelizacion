@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MILANO CLUB — Panel Caja</title>
+  <meta name="theme-color" content="#0A0A0A" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/html5-qrcode"></script>
+  <style>
+    :root { --bg:#080808; --card:#141414; --gold:#D4AF37; --text:#F5F5F0; --muted:#8E8E8E; --border:rgba(212,175,55,0.28); }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:'Inter',sans-serif; background:var(--bg); color:var(--text); padding:20px 16px; display:flex; justify-content:center; }
+    .wrap { width:100%; max-width:440px; }
+    h1 { font-family:'Cinzel',serif; color:var(--gold); text-align:center; font-size:1.25rem; letter-spacing:0.15em; }
+    .sub { text-align:center; font-size:0.75rem; color:var(--muted); margin:4px 0 20px; }
+    .box { background:var(--card); border:1px solid var(--border); border-radius:18px; padding:18px; margin-bottom:16px; }
+    .box h2 { font-size:0.9rem; color:var(--gold); margin-bottom:12px; }
+    input { width:100%; padding:11px 12px; border-radius:10px; border:1px solid rgba(255,255,255,0.12); background:#0B0B0B; color:var(--text); margin-bottom:10px; font-size:0.9rem; }
+    button { width:100%; padding:12px; border:none; border-radius:10px; font-weight:600; cursor:pointer; font-size:0.9rem; }
+    .btn-gold { background:linear-gradient(135deg, #D4AF37, #997A15); color:#0A0A0A; }
+    .btn-outline { background:transparent; border:1px solid var(--border); color:#F3E5AB; margin-top:8px; }
+    #reader { width:100%; border-radius:12px; overflow:hidden; margin-bottom:10px; }
+    .msg { font-size:0.82rem; margin-top:10px; padding:10px; border-radius:10px; display:none; }
+    .msg.ok { display:block; background:rgba(46,204,113,0.15); border:1px solid rgba(46,204,113,0.4); color:#7bed9f; }
+    .msg.err { display:block; background:rgba(231,76,60,0.15); border:1px solid rgba(231,76,60,0.4); color:#ff7675; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>MILANO CLUB</h1>
+    <div class="sub">Panel de Caja — Control de Sellos</div>
+
+    <div class="box">
+      <h2>1. Escanear QR o ingresar ID</h2>
+      <div id="reader"></div>
+      <input type="text" id="scanId" placeholder="Ej: MC001" />
+      <button class="btn-gold" onclick="addStamp()">+1 Sello al Cliente</button>
+      <button class="btn-outline" onclick="redeemReward()">Canjear Premio (Reiniciar a 0)</button>
+      <div id="stampMsg" class="msg"></div>
+    </div>
+
+    <div class="box">
+      <h2>2. Registrar nuevo cliente</h2>
+      <input type="text" id="newName" placeholder="Nombre del cliente" />
+      <input type="text" id="newPhone" placeholder="WhatsApp (ej: 999888777)" />
+      <button class="btn-gold" onclick="registerClient()">Crear Tarjeta</button>
+      <div id="regMsg" class="msg"></div>
+    </div>
+  </div>
+
+  <script>
+    // PEGA AQUÍ LA MISMA URL DE TU APLICACIÓN WEB DE GOOGLE APPS SCRIPT
+    const API_URL = "https://script.google.com/macros/s/AKfycbzInmYYDMBrtxKdN7NYiWE88NCjoNJ5mldQ7GaMqDt8EsgyKPqz6I-fOcX8QM4yFPCWUg/exec";
+
+    function showMsg(elId, text, ok) {
+      const el = document.getElementById(elId);
+      el.className = "msg " + (ok ? "ok" : "err");
+      el.textContent = text;
+    }
+
+    async function callApi(payload) {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      return res.json();
+    }
+
+    async function addStamp() {
+      const id = document.getElementById("scanId").value.trim();
+      if (!id) return showMsg("stampMsg", "Ingresa o escanea un ID.", false);
+      try {
+        const data = await callApi({ action: "add_stamp", id });
+        if (data.ok) {
+          showMsg("stampMsg", `✅ Sello agregado a ${id}. Ahora tiene ${data.sellos_actuales}/${data.meta_sellos}.`, true);
+        } else {
+          showMsg("stampMsg", data.error || "Error al sumar sello.", false);
+        }
+      } catch (e) {
+        showMsg("stampMsg", "Error de conexión con Google Sheets.", false);
+      }
+    }
+
+    async function redeemReward() {
+      const id = document.getElementById("scanId").value.trim();
+      if (!id) return showMsg("stampMsg", "Ingresa o escanea un ID.", false);
+      try {
+        const data = await callApi({ action: "redeem", id });
+        if (data.ok) {
+          showMsg("stampMsg", `🎉 Premio canjeado para ${id}. Sellos reiniciados a 0.`, true);
+        } else {
+          showMsg("stampMsg", data.error || "Error al canjear.", false);
+        }
+      } catch (e) {
+        showMsg("stampMsg", "Error de conexión con Google Sheets.", false);
+      }
+    }
+
+    async function registerClient() {
+      const nombre = document.getElementById("newName").value.trim();
+      const telefono = document.getElementById("newPhone").value.trim();
+      if (!nombre) return showMsg("regMsg", "Ingresa el nombre del cliente.", false);
+      try {
+        const data = await callApi({ action: "register", nombre, telefono });
+        if (data.ok) {
+          const base = window.location.href.replace(/admin\.html.*$/i, "");
+          const link = `${base}?id=${data.id_cliente}`;
+          showMsg("regMsg", `✅ Cliente creado: ${data.id_cliente}. Enlace: ${link}`, true);
+          document.getElementById("newName").value = "";
+          document.getElementById("newPhone").value = "";
+        } else {
+          showMsg("regMsg", data.error || "No se pudo registrar.", false);
+        }
+      } catch (e) {
+        showMsg("regMsg", "Error de conexión con Google Sheets.", false);
+      }
+    }
+
+    // Inicia cámara para escanear QR
+    const qrScanner = new Html5QrcodeScanner("reader", { fps: 10, qrbox: 220 });
+    qrScanner.render((decodedText) => {
+      document.getElementById("scanId").value = decodedText.trim();
+      showMsg("stampMsg", `QR detectado: ${decodedText.trim()}`, true);
+    });
+  </script>
+</body>
+</html>
