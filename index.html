@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MILANO CLUB — Check-in y Tarjeta VIP</title>
+  <meta name="theme-color" content="#141312" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg: #F6F3EE;
+      --card-bg: linear-gradient(155deg, #24211D 0%, #171513 55%, #121110 100%);
+      --champagne: #E6C77A;
+      --champagne-soft: #F5E6BE;
+      --text: #FAF8F5;
+      --muted: #B8B2A8;
+      --line: rgba(245, 230, 190, 0.14);
+      --gold-line: rgba(230, 199, 122, 0.34);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 50% -8%, rgba(212, 175, 55, 0.14), transparent 58%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px 28px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 404px;
+      background: var(--card-bg);
+      border: 1px solid var(--gold-line);
+      border-radius: 26px;
+      padding: 26px 22px 24px;
+      box-shadow:
+        0 24px 55px rgba(28, 24, 19, 0.18),
+        inset 0 1px 0 rgba(245, 230, 190, 0.24);
+    }
+
+    .brand {
+      text-align: center;
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand-kicker {
+      font-size: 0.62rem;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--champagne-soft);
+      opacity: 0.88;
+      margin-bottom: 4px;
+    }
+
+    .brand h1 {
+      font-family: 'Cinzel', serif;
+      font-size: 1.38rem;
+      letter-spacing: 0.16em;
+      color: var(--champagne);
+      font-weight: 700;
+    }
+
+    .brand p {
+      font-size: 0.68rem;
+      letter-spacing: 0.26em;
+      color: var(--muted);
+      margin-top: 4px;
+      text-transform: uppercase;
+    }
+
+    .member-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .member-label {
+      font-size: 0.63rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+    }
+
+    .member-name {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-top: 2px;
+      color: var(--text);
+    }
+
+    .member-id {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--champagne-soft);
+      background: rgba(230, 199, 122, 0.12);
+      border: 1px solid var(--gold-line);
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .badges-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .pill {
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--line);
+      color: var(--champagne-soft);
+    }
+
+    .pill.bday {
+      background: rgba(230, 199, 122, 0.14);
+      border-color: var(--gold-line);
+      color: var(--champagne);
+    }
+
+    .box {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px 14px;
+      margin-bottom: 14px;
+    }
+
+    .box-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .box-header strong { color: var(--champagne); font-size: 0.86rem; }
+
+    .stamps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px 12px;
+      justify-items: center;
+    }
+
+    .stamp {
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(230, 199, 122, 0.36);
+      background: rgba(255, 255, 255, 0.02);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      position: relative;
+    }
+
+    .stamp svg {
+      width: 24px;
+      height: 24px;
+      stroke: rgba(230, 199, 122, 0.38);
+      fill: none;
+    }
+
+    .stamp .stamp-num {
+      font-size: 0.58rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: rgba(250, 248, 245, 0.34);
+    }
+
+    .stamp.active {
+      border: 1.5px solid var(--champagne-soft);
+      background: linear-gradient(145deg, #F2D78B 0%, #CFA549 58%, #9C7828 100%);
+      box-shadow:
+        0 8px 18px rgba(207, 165, 73, 0.26),
+        inset 0 0 0 3px rgba(23, 21, 19, 0.22);
+      transform: scale(1.03);
+    }
+
+    .stamp.active svg { stroke: #181614; }
+    .stamp.active .stamp-num {
+      color: #181614;
+      font-family: 'Cinzel', serif;
+      font-size: 0.54rem;
+      letter-spacing: 0.1em;
+    }
+
+    .stamp.is-goal:not(.active) {
+      border: 1.5px solid rgba(230, 199, 122, 0.62);
+      background: rgba(230, 199, 122, 0.08);
+    }
+
+    .stamp.is-goal:not(.active) svg { stroke: rgba(245, 230, 190, 0.78); }
+    .stamp.is-goal:not(.active) .stamp-num { color: var(--champagne-soft); }
+
+    .cash-big {
+      font-size: 1.9rem;
+      font-weight: 700;
+      color: var(--champagne);
+      text-align: center;
+      margin: 6px 0;
+    }
+
+    .cash-sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .reward-banner {
+      background: rgba(230, 199, 122, 0.09);
+      border: 1px solid var(--gold-line);
+      border-radius: 14px;
+      padding: 12px 14px;
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .reward-banner .label {
+      font-size: 0.64rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--champagne);
+      font-weight: 600;
+    }
+
+    .reward-banner .value {
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-top: 4px;
+      color: var(--text);
+    }
+
+    .reward-banner.ready {
+      background: linear-gradient(135deg, rgba(230, 199, 122, 0.22), rgba(168, 132, 56, 0.18));
+      border-color: var(--champagne-soft);
+    }
+
+    .qr-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .qr-frame {
+      background: #FAF8F5;
+      padding: 12px;
+      border-radius: 18px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+    }
+
+    .qr-hint {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .actions { display: flex; gap: 10px; }
+
+    .btn {
+      flex: 1;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn-gold { background: linear-gradient(135deg, #ECCF7E, #B48D38); color: #181614; }
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--gold-line);
+      color: var(--champagne-soft);
+    }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .mode-tab {
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--muted);
+      border-radius: 11px;
+      padding: 9px 10px;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mode-tab.active {
+      background: rgba(230, 199, 122, 0.16);
+      border-color: var(--champagne);
+      color: var(--champagne-soft);
+    }
+
+    label {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--champagne-soft);
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.88rem;
+      margin-bottom: 11px;
+    }
+
+    input::placeholder { color: #8A847B; }
+    select option { background: #1C1A17; color: #FAF8F5; }
+    input:focus, select:focus { outline: none; border-color: var(--champagne); }
+
+    .checkin-note {
+      font-size: 0.76rem;
+      color: var(--muted);
+      line-height: 1.45;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .checkin-status {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      line-height: 1.4;
+      display: none;
+      text-align: center;
+    }
+
+    .checkin-status.ok {
+      display: block;
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(74, 222, 128, 0.35);
+      color: #BBF7D0;
+    }
+
+    .checkin-status.err {
+      display: block;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      color: #FECACA;
+    }
+
+    .status {
+      text-align: center;
+      font-size: 0.73rem;
+      color: var(--muted);
+      margin-top: 12px;
+    }
+
+    .footer {
+      margin-top: 16px;
+      font-size: 0.66rem;
+      color: #7A746C;
+      text-align: center;
+      letter-spacing: 0.1em;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 38px 0;
+      color: var(--champagne);
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="brand">
+      <div class="brand-kicker">Club Privado • Fidelización</div>
+      <h1>MILANO CLUB</h1>
+      <p>Barbers &amp; Parfums</p>
+    </div>
+
+    <!-- MODO MOSTRADOR / WHATSAPP: EL CLIENTE ESCANEA EL QR O ABRE EL ENLACE -->
+    <div id="checkinBox" style="display:none;">
+      <div style="text-align:center;margin-bottom:10px;">
+        <span class="pill bday" id="checkinBadge">Registro VIP • Mostrador y WhatsApp</span>
+      </div>
+
+      <div class="mode-switch">
+        <button type="button" class="mode-tab active" id="tabNewClient" onclick="setCheckinTab('new')">✨ Soy nuevo (crear tarjeta)</button>
+        <button type="button" class="mode-tab" id="tabExistingClient" onclick="setCheckinTab('existing')">🎟 Ya tengo tarjeta</button>
+      </div>
+
+      <div id="existingFields" style="display:none;">
+        <label>Tu código MC o celular registrado</label>
+        <input type="text" id="ckId" placeholder="Ej: MC001 o 999888777" />
+      </div>
+
+      <label>Tu nombre completo *</label>
+      <input type="text" id="ckName" placeholder="Ej: Carlos Mendoza" />
+
+      <label>Tu WhatsApp / Celular</label>
+      <input type="tel" id="ckPhone" placeholder="Ej: 999888777" />
+
+      <div id="cityFieldWrap">
+        <label>Ciudad / Provincia (opcional)</label>
+        <input type="text" id="ckCity" placeholder="Ej: Lima, Trujillo, Piura, Arequipa" />
+      </div>
+
+      <div id="newFields">
+        <label>Tu cumpleaños (opcional, para tu regalo)</label>
+        <input type="date" id="ckBday" />
+      </div>
+
+      <label>Servicio o compra de hoy</label>
+      <select id="ckService">
+        <option value="Compra de fragancia / decant (+1 sello)">Compra de fragancia / decant (+1 sello)</option>
+        <option value="Corte / Barbería (+1 sello)">Corte / Barbería (+1 sello)</option>
+        <option value="Nuevo cliente — Crear tarjeta VIP">Nuevo cliente — Crear tarjeta VIP</option>
+      </select>
+
+      <p class="checkin-note">
+        Al enviar, registramos tu solicitud al instante y te compartimos tu tarjeta VIP por WhatsApp.
+      </p>
+
+      <button class="btn btn-gold" style="width:100%;" onclick="submitCounterCheckin()">Enviar Registro / Sello</button>
+      <div id="ckStatus" class="checkin-status"></div>
+    </div>
+
+    <!-- MODO TARJETA DEL CLIENTE -->
+    <div id="loading" class="loading">Cargando tu tarjeta VIP...</div>
+
+    <div id="content" style="display:none;">
+      <div class="member-top">
+        <div>
+          <div class="member-label">Titular de Tarjeta</div>
+          <div class="member-name" id="clientName">—</div>
+        </div>
+        <div class="member-id" id="clientId">—</div>
+      </div>
+
+      <div class="badges-row">
+        <span class="pill" id="modePill">Sellos / Visitas</span>
+        <span class="pill bday" id="bdayPill" style="display:none;">🎂 Cumpleaños</span>
+      </div>
+
+      <div class="box" id="stampsView">
+        <div class="box-header">
+          <span id="stampsTitle">Tus sellos acumulados</span>
+          <span><strong id="stampsCount">0</strong> / <span id="stampsGoal">6</span></span>
+        </div>
+        <div class="stamps-grid" id="stampsGrid"></div>
+      </div>
+
+      <div class="box" id="cashView" style="display:none;">
+        <div class="box-header">
+          <span>Saldo / Beneficio disponible</span>
+          <span>Barbería &amp; Perfumería</span>
+        </div>
+        <div class="cash-big" id="cashValue">S/ 0.00</div>
+        <div class="cash-sub">Canjeable en cortes, barba, decants o fragancias</div>
+      </div>
+
+      <div class="reward-banner" id="rewardBanner">
+        <div class="label" id="rewardLabel">Beneficio activo</div>
+        <div class="value" id="rewardText">Corte gratis o decant 10ml (30% esencia)</div>
+      </div>
+
+      <div class="qr-section">
+        <div class="qr-frame" id="qrcode"></div>
+        <div class="qr-hint">Muestra este QR en caja en cada visita o compra</div>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-gold" onclick="shareWhatsApp()">Guardar en WhatsApp</button>
+        <button class="btn btn-outline" onclick="copyLink()">Copiar enlace</button>
+      </div>
+
+      <div class="status" id="lastVisit"></div>
+    </div>
+  </div>
+
+  <div class="footer">CALLE LA MAR 604 • LA VICTORIA, LIMA</div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbzInmYYDMBrtxKdN7NYiWE88NCjoNJ5mldQ7GaMqDt8EsgyKPqz6I-fOcX8QM4yFPCWUg/exec";
+
+    const params = new URLSearchParams(window.location.search);
+    const isCheckinMode = params.get("checkin") === "1";
+    const originParam = (params.get("origen") || "").trim();
+    const idParam = (params.get("id") || "").trim();
+
+    const STAMP_ICONS = {
+      scissors: `<svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>`,
+      perfume: `<svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="9" width="12" height="12" rx="3"/><path d="M9 9V6h6v3"/><path d="M10 4h4"/><line x1="12" y1="13" x2="12" y2="17"/><line x1="10" y1="15" x2="14" y2="15"/></svg>`,
+      gift: `<svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5" rx="1"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>`
+    };
+
+    function setCheckinTab(mode) {
+      const isNew = mode === "new";
+      document.getElementById("tabNewClient").classList.toggle("active", isNew);
+      document.getElementById("tabExistingClient").classList.toggle("active", !isNew);
+      document.getElementById("existingFields").style.display = isNew ? "none" : "block";
+      document.getElementById("newFields").style.display = isNew ? "block" : "none";
+    }
+
+
+    function formatDateDDMMYYYY(raw) {
+      if (!raw) return "";
+      const str = String(raw).trim();
+      if (!str) return "";
+      const dmyMatch = str.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
+      if (dmyMatch) {
+        const dd = String(dmyMatch[1]).padStart(2, "0");
+        const mm = String(dmyMatch[2]).padStart(2, "0");
+        const yyyy = dmyMatch[3];
+        return `${dd}/${mm}/${yyyy}`;
+      }
+      const ymdMatch = str.match(/^(\d{4})[/-](\d{1,2})[/-](\d{1,2})/);
+      if (ymdMatch) {
+        const yyyy = ymdMatch[1];
+        const mm = String(ymdMatch[2]).padStart(2, "0");
+        const dd = String(ymdMatch[3]).padStart(2, "0");
+        return `${dd}/${mm}/${yyyy}`;
+      }
+      const d = new Date(str);
+      if (!isNaN(d)) {
+        const dd = String(d.getUTCDate()).padStart(2, "0");
+        const mm = String(d.getUTCMonth() + 1).padStart(2, "0");
+        const yyyy = d.getUTCFullYear();
+        return `${dd}/${mm}/${yyyy}`;
+      }
+      return str;
+    }
+
+    function formatBirthdayShort(raw) {
+      return formatDateDDMMYYYY(raw);
+    }
+
+    function renderGrid(sellos, meta) {
+      const grid = document.getElementById("stampsGrid");
+      grid.innerHTML = "";
+      for (let i = 1; i <= meta; i++) {
+        const isActive = i <= sellos;
+        const isGoal = i === meta;
+        const div = document.createElement("div");
+        div.className = "stamp" + (isActive ? " active" : "") + (isGoal ? " is-goal" : "");
+        let iconHtml = i % 2 === 1 ? STAMP_ICONS.scissors : STAMP_ICONS.perfume;
+        let label = isActive ? "VIP" : `0${i}`.slice(-2);
+        if (isGoal) {
+          iconHtml = STAMP_ICONS.gift;
+          label = "PREMIO";
+        }
+        div.innerHTML = `${iconHtml}<span class="stamp-num">${label}</span>`;
+        grid.appendChild(div);
+      }
+    }
+
+    function renderCard(c) {
+      document.getElementById("loading").style.display = "none";
+      document.getElementById("content").style.display = "block";
+
+      const tipo = String(c.tipo_tarjeta || "sellos").toLowerCase();
+      const sellos = Number(c.sellos_actuales || 0);
+      const meta = Number(c.meta_sellos || 6);
+      const saldo = Number(c.saldo_o_puntos || 0);
+
+      document.getElementById("clientName").textContent = c.nombre || "Cliente VIP";
+      document.getElementById("clientId").textContent = c.id_cliente || idParam || "MC001";
+      document.getElementById("rewardText").textContent = c.premio || "Corte gratis o decant 10ml (30% esencia)";
+
+      const bdayStr = formatBirthdayShort(c.cumpleanos);
+      const bdayPill = document.getElementById("bdayPill");
+      if (bdayStr) {
+        bdayPill.style.display = "inline-block";
+        bdayPill.textContent = `🎂 ${bdayStr}`;
+      } else {
+        bdayPill.style.display = "none";
+      }
+
+      const pill = document.getElementById("modePill");
+      const stampsView = document.getElementById("stampsView");
+      const cashView = document.getElementById("cashView");
+      const banner = document.getElementById("rewardBanner");
+      const rLabel = document.getElementById("rewardLabel");
+
+      if (tipo === "monedero" || tipo === "cashback" || tipo === "recargable") {
+        pill.textContent = tipo === "recargable" ? "Tarjeta Recargable" : "Monedero / Cashback";
+        stampsView.style.display = "none";
+        cashView.style.display = "block";
+        document.getElementById("cashValue").textContent = `S/ ${saldo.toFixed(2)}`;
+        rLabel.textContent = "Beneficio disponible";
+        banner.classList.toggle("ready", saldo > 0);
+      } else if (tipo === "membresia") {
+        pill.textContent = "Membresía VIP Club";
+        stampsView.style.display = "block";
+        cashView.style.display = "none";
+        document.getElementById("stampsTitle").textContent = "Visitas acumuladas";
+        document.getElementById("stampsCount").textContent = sellos;
+        document.getElementById("stampsGoal").textContent = meta;
+        rLabel.textContent = "Privilegio de socio";
+        banner.classList.add("ready");
+        renderGrid(sellos, meta);
+      } else {
+        pill.textContent = tipo === "cupon" ? "Cupón VIP" : "Sellos / Visitas";
+        stampsView.style.display = "block";
+        cashView.style.display = "none";
+        document.getElementById("stampsTitle").textContent = "Tus sellos acumulados";
+        document.getElementById("stampsCount").textContent = sellos;
+        document.getElementById("stampsGoal").textContent = meta;
+        const ready = sellos >= meta;
+        banner.classList.toggle("ready", ready);
+        rLabel.textContent = ready ? "¡PREMIO LISTO PARA CANJEAR!" : "Próximo beneficio";
+        renderGrid(sellos, meta);
+      }
+
+      const qrContainer = document.getElementById("qrcode");
+      qrContainer.innerHTML = "";
+      new QRCode(qrContainer, {
+        text: c.id_cliente || idParam || "MC001",
+        width: 146,
+        height: 146,
+        colorDark: "#181614",
+        colorLight: "#FAF8F5",
+        correctLevel: QRCode.CorrectLevel.H
+      });
+
+      if (c.ultima_visita) {
+        const d = new Date(c.ultima_visita);
+        if (!isNaN(d)) {
+          document.getElementById("lastVisit").textContent =
+            "Última visita: " + d.toLocaleDateString("es-PE");
+        }
+      }
+    }
+
+    async function submitCounterCheckin() {
+      const idOrPhone = document.getElementById("ckId").value.trim();
+      const nombre = document.getElementById("ckName").value.trim();
+      const telefono = document.getElementById("ckPhone").value.trim();
+      const city = document.getElementById("ckCity").value.trim();
+      const cumpleanos = document.getElementById("ckBday").value;
+      const servicioBase = document.getElementById("ckService").value;
+      const st = document.getElementById("ckStatus");
+
+      if (!nombre && !idOrPhone) {
+        st.className = "checkin-status err";
+        st.textContent = "Escribe tu nombre o tu código/celular para registrarte.";
+        return;
+      }
+
+      const tags = [];
+      if (originParam) tags.push(originParam.toUpperCase());
+      if (city) tags.push(city);
+      const servicioFinal = tags.length > 0 ? `${servicioBase} [${tags.join(" • ")}]` : servicioBase;
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "checkin_request",
+            id_o_telefono: idOrPhone,
+            nombre: nombre || idOrPhone,
+            telefono,
+            cumpleanos,
+            servicio: servicioFinal
+          })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          st.className = "checkin-status ok";
+          st.textContent = "✅ ¡Listo! Tu registro fue enviado. En un momento te activamos tu tarjeta VIP o tu sello.";
+          document.getElementById("ckName").value = "";
+          document.getElementById("ckPhone").value = "";
+          document.getElementById("ckCity").value = "";
+        } else {
+          st.className = "checkin-status err";
+          st.textContent = data.error || "No se pudo enviar tu solicitud.";
+        }
+      } catch (e) {
+        st.className = "checkin-status err";
+        st.textContent = "Error de conexión. Intenta nuevamente o avisa por WhatsApp.";
+      }
+    }
+
+    async function loadClient() {
+      if (isCheckinMode) {
+        document.getElementById("loading").style.display = "none";
+        document.getElementById("checkinBox").style.display = "block";
+        if (originParam) {
+          document.getElementById("checkinBadge").textContent = `Registro VIP • ${originParam.toUpperCase()}`;
+        }
+        return;
+      }
+
+      const targetId = idParam || "MC001";
+      if (!API_URL || API_URL.includes("PEGA_AQUI")) {
+        renderCard({
+          id_cliente: targetId,
+          nombre: "Cliente Demo",
+          tipo_tarjeta: "sellos",
+          sellos_actuales: 4,
+          meta_sellos: 6,
+          saldo_o_puntos: 15,
+          cumpleanos: "1996-12-22",
+          premio: "Corte gratis o decant 10ml (30% esencia)",
+          ultima_visita: new Date().toISOString()
+        });
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_URL}?id=${encodeURIComponent(targetId)}`);
+        const data = await res.json();
+        if (data.ok && data.cliente) {
+          renderCard(data.cliente);
+        } else {
+          document.getElementById("loading").textContent =
+            "No encontramos tu tarjeta (" + targetId + "). Consulta en caja.";
+        }
+      } catch (err) {
+        document.getElementById("loading").textContent =
+          "Error al conectar con el servidor. Intenta nuevamente.";
+      }
+    }
+
+    function shareWhatsApp() {
+      const url = window.location.href;
+      const msg = encodeURIComponent(
+        `Mi tarjeta VIP de MILANO CLUB BARBERS & PARFUMS:\n${url}`
+      );
+      window.open(`https://wa.me/?text=${msg}`, "_blank");
+    }
+
+    function copyLink() {
+      navigator.clipboard.writeText(window.location.href).then(() => {
+        alert("Enlace copiado.");
+      });
+    }
+
+    loadClient();
+  </script>
+</body>
+</html>
